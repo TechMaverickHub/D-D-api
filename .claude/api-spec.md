@@ -71,3 +71,30 @@ bonuses worth +2 in total. HP = class base (12/10/8/6) + CON modifier; armor = c
 Maps and tokens use grid coordinates from the top-left (0, 0). Map art and token art are paths
 under `/assets/...` that the frontend hosts. Snapshot (`reconnect`) now also carries
 `characters`, `campaign` and `current_map` (as the caller may see it).
+
+## combat (task 005)
+| Method | Path | Notes |
+|---|---|---|
+| POST | `rooms/{id}/combat/start` | 201, DM. Current map must be tactical, room `active`, no running combat. Every standing player token and undefeated enemy token joins; initiative = 1d20 + modifier (DEX for players, `initiative_bonus` for enemies), stored as dice rolls. Ties: higher modifier, then name. Events `combat.started`, `combat.turn_changed` |
+| GET | `rooms/{id}/combat/current` | `CombatOut`; 404 when none. Players do not see enemy HP (a `status` label instead) nor hidden enemies |
+| POST | `combat/{id}/actions/attack` | `{target_token_id, override?: {hit?, damage?}}`. Active combatant only (DM may act for anyone; `override` is DM-only → 403). Range, side and target checks → 422. Attack = 1d20 + ability modifier + 2 vs armor (+2 if the target defends); natural 20 is a critical hit (damage dice doubled), natural 1 misses. Result `{action, outcome (hit/crit/miss), natural, attack_total, damage, attack_roll_id, damage_roll_id, target_status, overridden}`. One action per turn (409) |
+| POST | `combat/{id}/actions/move` | `{grid_x, grid_y}`; 6 cells per turn (diagonals cost 1), cells must be free. 422 / 409 |
+| POST | `combat/{id}/actions/defend` | uses the action; +2 armor until the defender's next turn |
+| POST | `combat/{id}/actions/end-turn` | advances to the next standing combatant; a wrap increments `round_number`. Defeated enemies and players at 0 HP are skipped |
+| POST | `combat/{id}/end` | DM. Outcome `ended_by_dm`. Combat also ends by itself: `victory` (no enemies left) or `defeat` (no players standing) |
+
+Responses of actions: `{combat: CombatOut, result}`. Players act only when the active
+combatant is their own character and the room is `active` (403 otherwise). Events:
+`combat.action` (DM-only audience if a hidden token is involved), `token.moved`,
+`character.hp_changed`, `combat.ended`.
+
+## HP and DM controls (task 005)
+| Method | Path | Notes |
+|---|---|---|
+| POST | `characters/{id}/damage` | DM. `{amount 1..999}`; HP floors at 0 |
+| POST | `characters/{id}/heal` | DM. HP caps at max |
+| PATCH | `characters/{id}/hp` | DM. `{current_hp?, max_hp?}`; `current_hp > max_hp` → 422 |
+| POST | `rooms/{id}/pause` / `resume` | DM. `active ⇄ paused`; paused blocks player moves and combat actions (409). Event `room.paused` / `room.resumed` |
+| POST | `rooms/{id}/end-session` | DM. Closes any combat, room and campaign → `completed`; everything is read-only afterwards |
+
+All HP changes emit the durable `character.hp_changed` `{before, after, max_hp, reason}`.

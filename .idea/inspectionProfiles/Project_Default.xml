@@ -1,0 +1,121 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <inspection_tool class="PyPackageRequirementsInspection" enabled="false" level="WARNING" enabled_by_default="false">
+      <option name="ignoredPackages">
+        <list>
+          <option value="distro" />
+          <option value="groq" />
+          <option value="sniffio" />
+          <option value="streamlit" />
+          <option value="pandas" />
+          <option value="numpy" />
+          <option value="sentence-transformers" />
+          <option value="torch" />
+          <option value="supabase" />
+          <option value="psycopg2-binary" />
+          <option value="llama-index" />
+          <option value="llama-index-vector-stores-supabase" />
+          <option value="ragas" />
+          <option value="python-dotenv" />
+          <option value="pydantic" />
+          <option value="fastapi" />
+          <option value="uvicorn" />
+          <option value="httpx" />
+          <option value="certifi" />
+          <option value="charset-normalizer" />
+          <option value="idna" />
+          <option value="requests" />
+          <option value="urllib3" />
+          <option value="annotated-doc" />
+          <option value="annotated-types" />
+          <option value="anyio" />
+          <option value="cachetools" />
+          <option value="cffi" />
+          <option value="click" />
+          <option value="colorama" />
+          <option value="cryptography" />
+          <option value="deprecation" />
+          <option value="dnspython" />
+          <option value="email-validator" />
+          <option value="fastapi-cli" />
+          <option value="fastapi-cloud-cli" />
+          <option value="fastar" />
+          <option value="filelock" />
+          <option value="fsspec" />
+          <option value="h11" />
+          <option value="h2" />
+          <option value="hpack" />
+          <option value="httpcore" />
+          <option value="httptools" />
+          <option value="huggingface-hub" />
+          <option value="hyperframe" />
+          <option value="Jinja2" />
+          <option value="joblib" />
+          <option value="markdown-it-py" />
+          <option value="MarkupSafe" />
+          <option value="mdurl" />
+          <option value="mmh3" />
+          <option value="mpmath" />
+          <option value="multidict" />
+          <option value="networkx" />
+          <option value="packaging" />
+          <option value="postgrest" />
+          <option value="propcache" />
+          <option value="pycparser" />
+          <option value="pydantic-extra-types" />
+          <option value="pydantic-settings" />
+          <option value="pydantic_core" />
+          <option value="Pygments" />
+          <option value="pyiceberg" />
+          <option value="PyJWT" />
+          <option value="pyparsing" />
+          <option value="pyroaring" />
+          <option value="python-dateutil" />
+          <option value="python-multipart" />
+          <option value="PyYAML" />
+          <option value="realtime" />
+          <option value="regex" />
+          <option value="rich" />
+          <option value="rich-toolkit" />
+          <option value="rignore" />
+          <option value="safetensors" />
+          <option value="scikit-learn" />
+          <option value="scipy" />
+          <option value="sentry-sdk" />
+          <option value="shellingham" />
+          <option value="six" />
+          <option value="sortedcontainers" />
+          <option value="starlette" />
+          <option value="storage3" />
+          <option value="StrEnum" />
+          <option value="strictyaml" />
+          <option value="supabase-auth" />
+          <option value="supabase-functions" />
+          <option value="sympy" />
+          <option value="tenacity" />
+          <option value="threadpoolctl" />
+          <option value="tokenizers" />
+          <option value="tqdm" />
+          <option value="transformers" />
+          <option value="typer" />
+          <option value="typing-inspection" />
+          <option value="typing_extensions" />
+          <option value="watchfiles" />
+          <option value="websockets" />
+          <option value="yarl" />
+        </list>
+      </option>
+    </inspection_tool>
+    <inspection_tool class="PyStubPackagesAdvertiser" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredPackages">
+        <list>
+          <option value="djangorestframework" />
+          <option value="celery" />
+          <option value="boto3" />
+        </list>
+      </option>
+    </inspection_tool>
+    <inspection_tool class="TodoComment" enabled="true" level="WARNING" enabled_by_default="true" />
+  </profile>
+</component>

@@ -91,3 +91,24 @@ def app(engine, publisher, settings):
 async def client(app) -> AsyncIterator[AsyncClient]:
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test/api/v1") as c:
         yield c
+
+
+class ScriptedRng:
+    """Dice source for tests: pops scripted values, otherwise returns `default`."""
+
+    def __init__(self) -> None:
+        self.queue: list[int] = []
+        self.default = 10
+
+    def randint(self, a: int, b: int) -> int:
+        value = self.queue.pop(0) if self.queue else self.default
+        return max(a, min(b, value))
+
+
+@pytest.fixture
+def rng(monkeypatch) -> ScriptedRng:
+    from app.rules import dice_rules
+
+    source = ScriptedRng()
+    monkeypatch.setattr(dice_rules, "_RNG", source)
+    return source

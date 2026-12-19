@@ -168,11 +168,11 @@ async def add_token(uow: UnitOfWork, me: Participant, map_id: UUID, data: TokenC
     )
     uow.session.add(token)
     await uow.session.flush()
-    await _emit_token(uow, campaign, gm, token, "token.added", me)
+    await emit_token(uow, campaign, gm, token, "token.added", me)
     return token_view(token, True)
 
 
-async def _emit_token(
+async def emit_token(
     uow: UnitOfWork,
     campaign: Campaign,
     gm: GameMap,
@@ -259,7 +259,7 @@ async def move_token(uow: UnitOfWork, me: Participant, token_id: UUID, x: int, y
         await _check_player_move(uow, me, token, gm, campaign, x, y)
     origin = (token.grid_x, token.grid_y)
     token.grid_x, token.grid_y = x, y
-    await _emit_token(
+    await emit_token(
         uow,
         campaign,
         gm,
