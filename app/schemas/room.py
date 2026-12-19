@@ -5,6 +5,8 @@ from uuid import UUID
 from pydantic import Field, SecretStr
 
 from app.db.enums import ParticipantRole, RoomStatus
+from app.schemas.campaign import CampaignOut, MapView
+from app.schemas.character import CharacterOut
 from app.schemas.common import Request, Response
 
 DisplayName = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[^\x00-\x1f\x7f]+$")]
@@ -65,10 +67,13 @@ class RoomSession(Credentials):
 
 
 class Snapshot(Response):
-    """Authoritative state for a client that (re)connects. Grows with each feature."""
+    """Authoritative state for a client that (re)connects."""
 
     room: RoomOut
     participants: list[ParticipantOut]
+    characters: list[CharacterOut]
+    campaign: CampaignOut | None
+    current_map: MapView | None
     last_sequence: int
 
 

@@ -145,13 +145,9 @@ async def verify_host(
     return dm, token
 
 
-async def snapshot(uow: UnitOfWork, room: Room) -> dict:
-    participants = await repo.list_participants(uow.session, room.id)
-    return {
-        "room": RoomOut.model_validate(room),
-        "participants": [ParticipantOut.model_validate(p) for p in participants],
-        "last_sequence": room.event_seq,
-    }
+async def list_participants(uow: UnitOfWork, me: Participant, room_id: UUID) -> list[Participant]:
+    await get_room_for(uow, me, room_id)
+    return await repo.list_participants(uow.session, room_id)
 
 
 async def reconnect(
@@ -161,7 +157,7 @@ async def reconnect(
     room_id: UUID,
     participant_id: UUID | None,
     recovery_code: str | None,
-) -> tuple[Participant, str | None, dict]:
+) -> tuple[Participant, str | None, Room]:
     token: str | None = None
     if recovery_code is not None and participant_id is not None:
         participant = await repo.get_participant(uow.session, participant_id)
@@ -194,7 +190,7 @@ async def reconnect(
         {"participant_id": str(participant.id), "is_connected": True},
         durable=False,
     )
-    return participant, token, await snapshot(uow, room)
+    return participant, token, room
 
 
 async def leave_room(uow: UnitOfWork, me: Participant, room_id: UUID) -> None:

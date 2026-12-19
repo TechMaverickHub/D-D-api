@@ -54,3 +54,20 @@ bonuses worth +2 in total. HP = class base (12/10/8/6) + CON modifier; armor = c
 | GET | `rooms/{id}/dice/history` | newest first; `limit` (≤ 100), `offset` |
 
 `result`: `{expression, count, sides, modifier, mode, dice[], discarded[], total}`.
+
+## campaign and maps (task 004)
+| Method | Path | Notes |
+|---|---|---|
+| POST | `rooms/{id}/start-adventure` | 201, DM only. Needs ≥ 1 character and a `lobby` room (409 otherwise). Creates the campaign, the five maps and their tokens, puts a token per character on the first map, room → `active` |
+| GET | `rooms/{id}/campaign` | `{id, adventure_id, current_map_id, story_state, campaign_state, ...}`; 404 before the start |
+| GET | `campaigns/{id}/maps` | `[{id, name, map_type, is_active, key, order}]`; players only see maps reached so far |
+| GET | `maps/{id}` | `{..., revealed: [[x, y]], tokens}`. Players get tokens that are visible **and** in a revealed cell; enemy tokens show `metadata: {status: healthy/bloodied/defeated}`, the DM sees full stats. Unreached maps are 404 for players |
+| POST | `maps/{id}/activate` | DM: make this the current scene (marks it reached, adds missing player tokens). 409 while combat runs. Events `map.changed`, `campaign.updated` |
+| POST | `maps/{id}/reveal` | DM. Exactly one of `cells: [[x, y]...]` (≤ 500) or `rect {x, y, width, height}`; `hide: true` re-fogs them. Event `map.revealed` |
+| POST | `maps/{id}/tokens` | 201, DM. `{token_type, name, grid_x, grid_y, visible_to_players?, character_id?, asset_url?, stats?}`; `stats {max_hp, armor, attack_bonus, damage, range?, initiative_bonus?}` required for enemies only |
+| PATCH | `map-tokens/{id}/position` | `{grid_x, grid_y}`. DM: any token. Player: own token only, room `active`, active exploration map, no combat, ≤ 8 cells per move, revealed and unoccupied target. Otherwise 403/409/422. Event `token.moved` (DM-only audience if players cannot see the token) |
+| PATCH | `map-tokens/{id}/visibility` | DM `{visible_to_players}`. Event `token.visibility_changed` |
+
+Maps and tokens use grid coordinates from the top-left (0, 0). Map art and token art are paths
+under `/assets/...` that the frontend hosts. Snapshot (`reconnect`) now also carries
+`characters`, `campaign` and `current_map` (as the caller may see it).

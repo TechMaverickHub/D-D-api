@@ -11,10 +11,10 @@ from app.schemas.room import (
     RoomJoin,
     RoomOut,
     RoomSession,
-    Snapshot,
     VerifyHost,
 )
 from app.services import room_service as svc
+from app.services import snapshot_service
 
 router = APIRouter(prefix="/rooms", tags=["rooms"])
 
@@ -113,13 +113,13 @@ async def reconnect(
             settings.rate_pin_limit,
             settings.rate_pin_window_seconds,
         )
-    participant, token, snap = await svc.reconnect(
+    participant, token, room = await svc.reconnect(
         uow, settings, me, room_id, body.participant_id, body.recovery_code
     )
     out = ReconnectOut(
         participant=ParticipantOut.model_validate(participant),
         session_token=token,
-        snapshot=Snapshot(**snap),
+        snapshot=await snapshot_service.build(uow, participant, room),
     )
     await uow.commit()
     return out
@@ -136,8 +136,7 @@ async def get_room(room_id: UUID, me: Me, uow: Uow):
     summary="Participants currently in the room",
 )
 async def participants(room_id: UUID, me: Me, uow: Uow):
-    room = await svc.get_room_for(uow, me, room_id)
-    return (await svc.snapshot(uow, room))["participants"]
+    return await svc.list_participants(uow, me, room_id)
 
 
 @router.post(

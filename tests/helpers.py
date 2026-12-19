@@ -39,3 +39,41 @@ async def setup_party(client, players=("Alice", "Bob")):
 
 def uuid_str(value) -> str:
     return str(UUID(str(value)))
+
+
+async def make_character(
+    client, guest, room_id, name="Hero", species="human", character_class="warrior"
+):
+    r = await client.post(
+        f"/rooms/{room_id}/characters",
+        headers=guest.h,
+        json={"name": name, "species": species, "character_class": character_class},
+    )
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+async def start_game(client, players=(("Alice", "warrior"), ("Bob", "mage"))):
+    """A room with characters and the adventure started. Returns dm, guests, room_id, chars."""
+    dm, code, room_id = await make_room(client)
+    guests, chars = [], []
+    for name, cls in players:
+        g = await join(client, code, name)
+        guests.append(g)
+        chars.append(
+            await make_character(client, g, room_id, name=f"{name}'s hero", character_class=cls)
+        )
+    r = await client.post(f"/rooms/{room_id}/start-adventure", headers=dm.h)
+    assert r.status_code == 201, r.text
+    return dm, guests, room_id, chars
+
+
+async def maps_by_key(client, dm, room_id):
+    campaign = (await client.get(f"/rooms/{room_id}/campaign", headers=dm.h)).json()
+    maps = (await client.get(f"/campaigns/{campaign['id']}/maps", headers=dm.h)).json()
+    return {m["key"]: m for m in maps}
+
+
+async def player_token(client, guest, map_id, character_id):
+    view = (await client.get(f"/maps/{map_id}", headers=guest.h)).json()
+    return next(t for t in view["tokens"] if t["character_id"] == character_id)

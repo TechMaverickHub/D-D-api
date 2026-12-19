@@ -10,7 +10,7 @@ from app.models.participant import Participant
 from app.repositories import characters as repo
 from app.rules import character_rules
 from app.schemas.character import CharacterCreate, CharacterOut, CharacterUpdate
-from app.services import room_service
+from app.services import map_service, room_service
 
 
 async def create_character(
@@ -43,6 +43,7 @@ async def create_character(
         "character.created",
         {"character": CharacterOut.model_validate(character).model_dump(mode="json")},
     )
+    await map_service.on_character_created(uow, character)
     return character
 
 
