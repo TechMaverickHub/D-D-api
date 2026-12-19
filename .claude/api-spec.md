@@ -34,3 +34,23 @@ with every endpoint change.
 
 `snapshot` = `{room, participants, last_sequence}`; later tasks add characters, campaign, map and
 combat. Room statuses: `lobby → active ⇄ paused → completed → archived`.
+
+## characters (task 003)
+| Method | Path | Notes |
+|---|---|---|
+| POST | `rooms/{id}/characters` | 201. Players only, one each (409). Body `{name, species (Human/Elf/Dwarf/Halfling), character_class (Warrior/Mage/Rogue/Cleric), background?, appearance?}` (case-insensitive). Stats, HP, armor, abilities, equipment are generated; sending them is a 422 |
+| GET | `rooms/{id}/characters` | all characters in the room |
+| GET | `characters/{id}` | 404 if the character is in another room |
+| PATCH | `characters/{id}` | `name`, `background`, `appearance` only; owner or DM. HP has its own endpoints |
+
+Stat rules: standard array (15, 14, 13, 12, 10, 8) assigned by class priority, plus species
+bonuses worth +2 in total. HP = class base (12/10/8/6) + CON modifier; armor = class base
+(+ DEX modifier for Mage and Rogue).
+
+## dice (task 003)
+| Method | Path | Notes |
+|---|---|---|
+| POST | `rooms/{id}/dice/roll` | 201. `{expression, purpose?, character_id?, advantage?, disadvantage?}`. Grammar `[N]dS[+/-M...]`, S in 4/6/8/10/12/20, N ≤ 20, |M| ≤ 100. Advantage and disadvantage only for a single d20 (both set cancel out). Purposes: attack, damage, initiative, ability_check, check, custom. Rolling for a character needs ownership (DM may roll for any). 30 rolls/min per guest. Event `dice.rolled` |
+| GET | `rooms/{id}/dice/history` | newest first; `limit` (≤ 100), `offset` |
+
+`result`: `{expression, count, sides, modifier, mode, dice[], discarded[], total}`.
