@@ -40,7 +40,10 @@ def make_settings(**overrides) -> Settings:
         argon2_time_cost=1,
         argon2_memory_kib=8,
         frontend_origin="http://localhost:5173",
-        rate_join_limit=1000, rate_pin_limit=1000, rate_dice_limit=1000, rate_chat_limit=1000,
+        rate_join_limit=1000,
+        rate_pin_limit=1000,
+        rate_dice_limit=1000,
+        rate_chat_limit=1000,
     )
     values.update(overrides)
     return Settings(_env_file=None, **values)
@@ -50,8 +53,9 @@ def make_settings(**overrides) -> Settings:
 async def engine() -> AsyncIterator:
     url = os.environ.get("TEST_DATABASE_URL")
     if url:  # a real PostgreSQL server, as in the spec
-        eng = create_async_engine(Settings(_env_file=None, app_secret_key="x" * 40,
-                                           database_url=url).database_url)
+        eng = create_async_engine(
+            Settings(_env_file=None, app_secret_key="x" * 40, database_url=url).database_url
+        )
     else:
         eng = create_async_engine(
             "sqlite+aiosqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}

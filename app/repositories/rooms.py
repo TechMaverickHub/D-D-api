@@ -13,8 +13,11 @@ from app.models.room import Room
 async def next_sequence(session: AsyncSession, room_id: UUID) -> int:
     """Atomic per-room counter; the row lock also serialises concurrent writers of one room."""
     result = await session.execute(
-        update(Room).where(Room.id == room_id).values(event_seq=Room.event_seq + 1)
-        .returning(Room.event_seq).execution_options(synchronize_session=False)
+        update(Room)
+        .where(Room.id == room_id)
+        .values(event_seq=Room.event_seq + 1)
+        .returning(Room.event_seq)
+        .execution_options(synchronize_session=False)
     )
     return result.scalar_one()
 
@@ -56,15 +59,22 @@ async def get_dm(session: AsyncSession, room_id: UUID) -> Participant | None:
 
 
 async def list_participants(session: AsyncSession, room_id: UUID) -> list[Participant]:
-    stmt = (select(Participant).where(Participant.room_id == room_id, Participant.left_at.is_(None))
-            .order_by(Participant.created_at, Participant.id))
+    stmt = (
+        select(Participant)
+        .where(Participant.room_id == room_id, Participant.left_at.is_(None))
+        .order_by(Participant.created_at, Participant.id)
+    )
     return list((await session.execute(stmt)).scalars())
 
 
 async def count_players(session: AsyncSession, room_id: UUID) -> int:
-    stmt = select(func.count()).select_from(Participant).where(
-        Participant.room_id == room_id,
-        Participant.role == ParticipantRole.PLAYER,
-        Participant.left_at.is_(None),
+    stmt = (
+        select(func.count())
+        .select_from(Participant)
+        .where(
+            Participant.room_id == room_id,
+            Participant.role == ParticipantRole.PLAYER,
+            Participant.left_at.is_(None),
+        )
     )
     return (await session.execute(stmt)).scalar_one()

@@ -41,13 +41,19 @@ class SupabasePublisher:
     async def publish(self, envelope: Envelope) -> None:
         private = envelope.audience != "room"
         messages = [
-            {"topic": topic, "event": envelope.event_type, "payload": envelope.body(),
-             "private": private}
+            {
+                "topic": topic,
+                "event": envelope.event_type,
+                "payload": envelope.body(),
+                "private": private,
+            }
             for topic in envelope.topics()
         ]
         if not messages:
             return
-        response = await self._client.post("/realtime/v1/api/broadcast", json={"messages": messages})
+        response = await self._client.post(
+            "/realtime/v1/api/broadcast", json={"messages": messages}
+        )
         response.raise_for_status()
 
     async def aclose(self) -> None:

@@ -26,19 +26,27 @@ Uow = Annotated[UnitOfWork, Depends(get_uow)]
 AppSettings = Annotated[Settings, Depends(get_settings_dep)]
 
 
-async def get_current_participant(request: Request, uow: Uow, settings: AppSettings) -> Participant:
+async def get_optional_participant(
+    request: Request, uow: Uow, settings: AppSettings
+) -> Participant | None:
     header = request.headers.get("Authorization", "")
     scheme, _, token = header.partition(" ")
     if scheme.lower() != "bearer" or not token:
-        raise Unauthorized("Missing or invalid credentials")
+        return None
     digest = hash_secret(settings.app_secret_key.get_secret_value(), token.strip())
-    participant = await rooms_repo.get_participant_by_token_hash(uow.session, digest)
-    if participant is None:  # one message for unknown, left and malformed tokens
+    return await rooms_repo.get_participant_by_token_hash(uow.session, digest)
+
+
+async def get_current_participant(
+    participant: Annotated[Participant | None, Depends(get_optional_participant)],
+) -> Participant:
+    if participant is None:  # one message for missing, unknown, left and malformed tokens
         raise Unauthorized("Missing or invalid credentials")
     return participant
 
 
 Me = Annotated[Participant, Depends(get_current_participant)]
+MaybeMe = Annotated[Participant | None, Depends(get_optional_participant)]
 
 
 def client_ip(request: Request) -> str:
@@ -48,7 +56,10 @@ def client_ip(request: Request) -> str:
 def limit_by_ip(bucket: str, limit_attr: str, window_attr: str = "rate_window_seconds") -> Callable:
     async def dependency(request: Request, settings: AppSettings) -> None:
         request.app.state.rate_limiter.check(
-            bucket, client_ip(request), getattr(settings, limit_attr), getattr(settings, window_attr)
+            bucket,
+            client_ip(request),
+            getattr(settings, limit_attr),
+            getattr(settings, window_attr),
         )
 
     return Depends(dependency)

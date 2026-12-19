@@ -10,5 +10,15 @@ from app.models.map import GameMap, MapToken
 from app.models.participant import Participant
 from app.models.room import Room
 
-__all__ = ["Campaign", "Character", "ChatMessage", "Combat", "DiceRoll", "GameEvent",
-           "GameMap", "MapToken", "Participant", "Room"]
+__all__ = [
+    "Campaign",
+    "Character",
+    "ChatMessage",
+    "Combat",
+    "DiceRoll",
+    "GameEvent",
+    "GameMap",
+    "MapToken",
+    "Participant",
+    "Room",
+]

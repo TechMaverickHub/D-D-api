@@ -13,9 +13,13 @@ class Combat(IdMixin, Base):
     __tablename__ = "combats"
     __table_args__ = (
         # One running encounter per campaign, even under concurrent "start" requests.
-        sa.Index("uq_combats_one_active", "campaign_id", unique=True,
-                 postgresql_where=sa.text("status = 'active'"),
-                 sqlite_where=sa.text("status = 'active'")),
+        sa.Index(
+            "uq_combats_one_active",
+            "campaign_id",
+            unique=True,
+            postgresql_where=sa.text("status = 'active'"),
+            sqlite_where=sa.text("status = 'active'"),
+        ),
     )
 
     campaign_id: Mapped[UUID] = mapped_column(

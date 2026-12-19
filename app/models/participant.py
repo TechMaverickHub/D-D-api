@@ -12,8 +12,13 @@ class Participant(IdMixin, CreatedMixin, Base):
     __tablename__ = "participants"
     __table_args__ = (
         # Exactly one DM per room, enforced by the database.
-        sa.Index("uq_participants_one_dm", "room_id", unique=True,
-                 postgresql_where=sa.text("role = 'dm'"), sqlite_where=sa.text("role = 'dm'")),
+        sa.Index(
+            "uq_participants_one_dm",
+            "room_id",
+            unique=True,
+            postgresql_where=sa.text("role = 'dm'"),
+            sqlite_where=sa.text("role = 'dm'"),
+        ),
     )
 
     room_id: Mapped[UUID] = mapped_column(sa.ForeignKey("rooms.id", ondelete="CASCADE"), index=True)

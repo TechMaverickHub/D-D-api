@@ -1,12 +1,12 @@
 """The Alembic revisions must build the same schema as the models."""
 
 import sqlalchemy as sa
-from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.config import Config
 from alembic.migration import MigrationContext
 
 import app.models  # noqa: F401
+from alembic import command
 from app.db.base import Base
 
 

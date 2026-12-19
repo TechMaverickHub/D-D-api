@@ -11,8 +11,12 @@ from fastapi import Request, Response
 
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
-        data = {"ts": self.formatTime(record), "level": record.levelname,
-                "logger": record.name, "message": record.getMessage()}
+        data = {
+            "ts": self.formatTime(record),
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.getMessage(),
+        }
         data.update(getattr(record, "extra_fields", {}))
         if record.exc_info:
             data["exc"] = self.formatException(record.exc_info)
@@ -37,10 +41,14 @@ async def request_logger(
     response.headers["X-Request-ID"] = request_id
     logging.getLogger("app.request").info(
         "request",
-        extra={"extra_fields": {
-            "request_id": request_id, "method": request.method, "path": request.url.path,
-            "status": response.status_code,
-            "duration_ms": round((time.perf_counter() - start) * 1000, 1),
-        }},
+        extra={
+            "extra_fields": {
+                "request_id": request_id,
+                "method": request.method,
+                "path": request.url.path,
+                "status": response.status_code,
+                "duration_ms": round((time.perf_counter() - start) * 1000, 1),
+            }
+        },
     )
     return response

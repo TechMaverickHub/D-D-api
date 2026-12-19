@@ -40,13 +40,22 @@ class UnitOfWork:
         """
         sequence = await rooms_repo.next_sequence(self.session, room_id)
         now: datetime = utcnow()
-        envelope = Envelope(uuid4(), event_type, room_id, actor_id, sequence, now, payload,
-                            audience, recipients)
+        envelope = Envelope(
+            uuid4(), event_type, room_id, actor_id, sequence, now, payload, audience, recipients
+        )
         if durable:
-            self.session.add(GameEvent(
-                id=envelope.event_id, room_id=room_id, actor_id=actor_id, event_type=event_type,
-                payload=payload, sequence=sequence, dm_only=audience == "dm", created_at=now,
-            ))
+            self.session.add(
+                GameEvent(
+                    id=envelope.event_id,
+                    room_id=room_id,
+                    actor_id=actor_id,
+                    event_type=event_type,
+                    payload=payload,
+                    sequence=sequence,
+                    dm_only=audience == "dm",
+                    created_at=now,
+                )
+            )
         self._pending.append(envelope)
         return envelope
 

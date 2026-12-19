@@ -7,7 +7,11 @@ import sqlalchemy as sa
 
 def enum_col(enum_cls: type[StrEnum], name: str) -> sa.Enum:
     return sa.Enum(
-        enum_cls, name=name, native_enum=False, length=20, create_constraint=True,
+        enum_cls,
+        name=name,
+        native_enum=False,
+        length=20,
+        create_constraint=True,
         values_callable=lambda e: [m.value for m in e],
     )
 
