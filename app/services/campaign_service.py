@@ -6,7 +6,7 @@ from app.adventures import whispering_woods as adventure
 from app.core.exceptions import Conflict, NotFound
 from app.core.permissions import require_dm
 from app.db.base import utcnow
-from app.db.enums import CampaignState, MapType, RoomStatus, TokenType
+from app.db.enums import CampaignState, MapType, MessageType, RoomStatus, TokenType
 from app.db.uow import UnitOfWork
 from app.models.campaign import Campaign
 from app.models.map import GameMap, MapToken
@@ -16,7 +16,7 @@ from app.repositories import characters as characters_repo
 from app.repositories import combats as combats_repo
 from app.rules import map_rules
 from app.schemas.campaign import CampaignOut, MapView
-from app.services import map_service, room_service
+from app.services import chat_service, map_service, room_service
 
 
 def _story_state(scene: dict, index: int, visited: list[str]) -> dict:
@@ -106,6 +106,9 @@ async def start_adventure(uow: UnitOfWork, me: Participant, room_id: UUID) -> Ca
         {"state": "started", "story_state": campaign.story_state},
     )
     await uow.emit(room_id, me.id, "map.changed", {"map_id": str(campaign.current_map_id)})
+    await chat_service.post_server_message(
+        uow, room_id, MessageType.NARRATION, campaign.story_state["narration"]
+    )
     return campaign
 
 
@@ -153,6 +156,9 @@ async def activate_map(uow: UnitOfWork, me: Participant, map_id: UUID) -> MapVie
         me.id,
         "campaign.updated",
         {"state": "scene_changed", "story_state": campaign.story_state},
+    )
+    await chat_service.post_server_message(
+        uow, campaign.room_id, MessageType.NARRATION, gm.map_metadata["narration"]
     )
     return await map_service.map_view(uow, me, gm)
 

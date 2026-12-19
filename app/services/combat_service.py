@@ -10,7 +10,7 @@ from uuid import UUID
 from app.core.exceptions import Conflict, Forbidden, InvalidInput, NotFound
 from app.core.permissions import is_dm, require_dm
 from app.db.base import utcnow
-from app.db.enums import CombatStatus, DicePurpose, MapType, RoomStatus, TokenType
+from app.db.enums import CombatStatus, DicePurpose, MapType, MessageType, RoomStatus, TokenType
 from app.db.uow import UnitOfWork
 from app.models.campaign import Campaign
 from app.models.combat import Combat
@@ -29,7 +29,7 @@ from app.schemas.combat import (
     Hp,
     MoveRequest,
 )
-from app.services import dice_service, hp_service, map_service, room_service
+from app.services import chat_service, dice_service, hp_service, map_service, room_service
 
 
 @dataclass
@@ -161,6 +161,9 @@ async def start(uow: UnitOfWork, me: Participant, room_id: UUID) -> CombatOut:
     view = await build_view(uow, combat, dm=False)
     await uow.emit(room_id, me.id, "combat.started", view.model_dump(mode="json"))
     await uow.emit(room_id, me.id, "combat.turn_changed", _turn_payload(combat, view))
+    await chat_service.post_server_message(
+        uow, room_id, MessageType.SYSTEM, "Combat begins! Roll for initiative."
+    )
     return await build_view(uow, combat, dm=True)
 
 
@@ -218,6 +221,9 @@ async def _finish(
     combat.turn_state = {**combat.turn_state, "outcome": outcome}
     await uow.emit(
         room_id, actor_id, "combat.ended", {"combat_id": str(combat.id), "outcome": outcome}
+    )
+    await chat_service.post_server_message(
+        uow, room_id, MessageType.SYSTEM, f"Combat ended: {outcome.replace('_', ' ')}."
     )
 
 

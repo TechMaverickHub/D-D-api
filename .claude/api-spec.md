@@ -98,3 +98,29 @@ combatant is their own character and the room is `active` (403 otherwise). Event
 | POST | `rooms/{id}/end-session` | DM. Closes any combat, room and campaign → `completed`; everything is read-only afterwards |
 
 All HP changes emit the durable `character.hp_changed` `{before, after, max_hp, reason}`.
+
+## chat and events (task 006)
+| Method | Path | Notes |
+|---|---|---|
+| GET | `rooms/{id}/messages` | Messages the caller may read, oldest first; `limit` (≤ 100), `before` (timestamp). Shared ones; `dm_only` ones the caller sent (the DM reads all); `private` ones the caller sent or received. The DM does not read private player chat |
+| POST | `rooms/{id}/messages` | 201. `{content (1-2000), message_type?: chat/narration/announcement, visibility?: shared/dm_only}`. Narration and announcements are DM-only and shared; `system` is server-written; `private` → 422. 30 per minute per guest |
+| POST | `rooms/{id}/messages/private` | 201. `{recipient_id, content}`; recipient must be in the room and not yourself |
+| GET | `rooms/{id}/events` | Durable events with `sequence > after` (default 0), oldest first, `limit` ≤ 500. Same shape as the realtime envelope. DM-only events are left out for players |
+
+The server also writes narration (adventure start, scene changes) and system notices (combat
+start/end) as shared messages.
+
+## realtime contract
+Channel `room:{room_id}` (shared); `room:{room_id}:dm` and `room:{room_id}:p:{participant_id}`
+are broadcast with `private: true` for DM-only and one-recipient events. Envelope:
+`{event_id, event_type, room_id, actor_id, sequence, timestamp, payload}`; `sequence` is a
+per-room counter, so gaps are normal (ephemeral events consume numbers without being stored).
+
+Events: `participant.joined/left/presence`, `character.created/updated/hp_changed`,
+`campaign.updated`, `map.changed/revealed`, `token.added/moved/visibility_changed`,
+`dice.rolled`, `combat.started/turn_changed/action/ended`, `chat.message`, `room.paused/resumed/
+completed/archived`. Durable (stored, served by `/events`): everything except `participant.*`,
+`dice.rolled` and `chat.message`.
+
+Clients must ignore duplicate `event_id`s and, after a reconnect, call `reconnect` for the
+snapshot and `events?after=<last_sequence>` for anything durable they missed.

@@ -68,7 +68,7 @@ async def test_activate_map_dm_only_and_discovers(client, publisher):
     publisher.events.clear()
     r = await client.post(f"/maps/{path}/activate", headers=dm.h)
     assert r.status_code == 200 and r.json()["is_active"]
-    assert {e.event_type for e in publisher.events} == {"map.changed", "campaign.updated"}
+    assert {"map.changed", "campaign.updated"} <= {e.event_type for e in publisher.events}
     campaign = (await client.get(f"/rooms/{room_id}/campaign", headers=alice.h)).json()
     assert (
         campaign["current_map_id"] == path and campaign["story_state"]["scene"] == "whispering_path"
