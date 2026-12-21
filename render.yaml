@@ -5,6 +5,11 @@ services:
     name: rpg-api
     runtime: docker
     plan: free
+    # Closest Render region to the Supabase pooler (ap-northeast-1, Tokyo). Change both together.
+    region: singapore
+    branch: main
+    autoDeployTrigger: commit
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /api/v1/health
     envVars:
       - key: APP_ENV
@@ -13,6 +18,7 @@ services:
         value: "false"
       - key: APP_SECRET_KEY
         generateValue: true
+      # Transaction pooler (port 6543), password URL-encoded (@ becomes %40).
       - key: DATABASE_URL
         sync: false
       - key: SUPABASE_URL
